@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uylar Katalogi — Ota Uy Do'koni</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script>if(localStorage.getItem('otaUyTheme_v1')==='dark')document.documentElement.setAttribute('data-theme','dark');</script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+            <path d="M9.5 21V13.5h5V21"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Ota Uy</span>
+          <span class="brand-tagline">Uy Do'koni</span>
+        </div>
+      </a>
+
+      <ul id="nav-links" class="nav-links">
+        <li><a href="index.html" class="nav-link">Bosh sahifa</a></li>
+        <li><a href="uylar.html" class="nav-link active">Uylar katalogi</a></li>
+        <li><a href="uy-haqida.html?id=1" class="nav-link">Uy haqida</a></li>
+        <li><a href="xarid.html" class="nav-link">Xarid va Aloqa</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="theme-toggle" type="button" aria-label="Tungi rejimga o'tish (Qora fon)" title="Tungi rejimga o'tish (Qora fon)">🌙</button>
+        <button data-open-cart class="cart-trigger" aria-label="Savatni ochish">
+          <span>🛒 Savat</span>
+          <span class="badge-count" data-cart-count>0</span>
+        </button>
+        <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Menyu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Hero -->
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">Bosh sahifa</a>
+        <span>/</span>
+        <span>Uylar katalogi</span>
+      </div>
+      <h1 class="section-title">Barcha tayyor uylar katalogi</h1>
+      <p class="section-subtitle">O'zingizga mos hudud, uy turi va byudjet bo'yicha filtrlang hamda darhol xarid qiling.</p>
+    </div>
+  </section>
+
+  <!-- Catalog Layout -->
+  <main class="container catalog-layout">
+    <!-- Filter Sidebar -->
+    <aside class="filter-panel">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.2rem;">Filtrlash</h3>
+        <button id="cat-reset" class="btn btn-ghost btn-sm">Tozalash</button>
+      </div>
+
+      <div class="field-group">
+        <label for="cat-search" class="field-label">Kalit so'z</label>
+        <input id="cat-search" type="text" class="input-control" placeholder="Masalan: Chilonzor, villa...">
+      </div>
+
+      <div>
+        <div class="filter-group-title">Uy turi</div>
+        <div class="chip-list">
+          <button type="button" class="filter-chip active" data-cat-chip="all">Barchasi</button>
+          <button type="button" class="filter-chip" data-cat-chip="Hovli uy">Hovli uy</button>
+          <button type="button" class="filter-chip" data-cat-chip="Kottej">Kottej</button>
+          <button type="button" class="filter-chip" data-cat-chip="Villa">Villa</button>
+          <button type="button" class="filter-chip" data-cat-chip="Kvartira">Kvartira</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="cat-city" class="field-label">Shahar / Viloyat</label>
+        <select id="cat-city" class="select-control">
+          <option value="all">Barcha shaharlar</option>
+          <option value="Toshkent">Toshkent</option>
+          <option value="Samarqand">Samarqand</option>
+          <option value="Buxoro">Buxoro</option>
+          <option value="Farg'ona">Farg'ona</option>
+          <option value="Andijon">Andijon</option>
+          <option value="Namangan">Namangan</option>
+          <option value="Xorazm">Xorazm</option>
+          <option value="Navoiy">Navoiy</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="filter-group-title">Xonalar soni</div>
+        <div class="chip-list">
+          <button type="button" class="filter-chip active" data-room-chip="all">Barchasi</button>
+          <button type="button" class="filter-chip" data-room-chip="3">3+ xona</button>
+          <button type="button" class="filter-chip" data-room-chip="4">4+ xona</button>
+          <button type="button" class="filter-chip" data-room-chip="5">5+ xona</button>
+          <button type="button" class="filter-chip" data-room-chip="6">6+ xona</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 4px;">
+          <span class="filter-group-title" style="margin: 0;">Maksimal narx</span>
+          <strong id="cat-price-val" style="color: var(--primary);">Barchasi</strong>
+        </div>
+        <input id="cat-price" type="range" class="range-input" min="70000" max="500000" step="10000" value="500000">
+      </div>
+
+      <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.9rem; padding-top: 6px; border-top: 1px solid var(--border);">
+        <input id="cat-fav-only" type="checkbox" style="width: 17px; height: 17px; accent-color: var(--primary);">
+        <span>Faqat layk bosilganlar (<span data-fav-count>0</span>)</span>
+      </label>
+    </aside>
+
+    <!-- Results Area -->
+    <section>
+      <div class="catalog-toolbar">
+        <div id="catalog-count" style="font-weight: 600; color: var(--text-main);">24 ta uy topildi</div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <label for="cat-sort" style="font-size: 0.88rem; color: var(--text-muted);">Saralash:</label>
+          <select id="cat-sort" class="select-control" style="width: auto; padding: 9px 14px;">
+            <option value="recommended">Tavsiya etilgan</option>
+            <option value="price-asc">Narx: arzondan qimmatga</option>
+            <option value="price-desc">Narx: qimmatdan arzonga</option>
+            <option value="area-desc">Maydoni katta</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="catalog-grid" class="catalog-grid"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-name" style="color: #FFFFFF; font-size: 1.5rem; margin-bottom: 10px;">Ota Uy Do'koni</div>
+          <p style="font-size: 0.92rem; line-height: 1.7; max-width: 300px;">
+            O'zbekistondagi ishonchli tayyor uylar do'koni. Har bir xonadon — mehr, sifat va avlodlar davomiyligi ramzi.
+          </p>
+        </div>
+        <div>
+          <div class="footer-title">Sahifalar</div>
+          <ul class="footer-links">
+            <li><a href="index.html">Bosh sahifa</a></li>
+            <li><a href="uylar.html">Uylar katalogi</a></li>
+            <li><a href="uy-haqida.html?id=1">Uy haqida batafsil</a></li>
+            <li><a href="xarid.html">Savat va Xarid qilish</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-title">Kategoriyalar</div>
+          <ul class="footer-links">
+            <li><a href="uylar.html?category=Hovli+uy">Hovli uylar</a></li>
+            <li><a href="uylar.html?category=Kottej">Kottejlar</a></li>
+            <li><a href="uylar.html?category=Villa">Villalar</a></li>
+            <li><a href="uylar.html?category=Kvartira">Kvartiralar</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-title">Bog'lanish</div>
+          <ul class="footer-links">
+            <li>📍 Toshkent sh., Amir Temur shoh ko'chasi, 108</li>
+            <li>📞 +998 (71) 200-45-45</li>
+            <li>✉️ info@otauy.uz</li>
+            <li>🕒 Har kuni: 09:00 – 20:00</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Ota Uy Do'koni. Barcha huquqlar himoyalangan.</span>
+        <span>Halol xizmat • Tayyor kadastr • 15 yil kafolat</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

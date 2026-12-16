@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uy haqida batafsil — Ota Uy Do'koni</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script>if(localStorage.getItem('otaUyTheme_v1')==='dark')document.documentElement.setAttribute('data-theme','dark');</script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+            <path d="M9.5 21V13.5h5V21"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Ota Uy</span>
+          <span class="brand-tagline">Uy Do'koni</span>
+        </div>
+      </a>
+
+      <ul id="nav-links" class="nav-links">
+        <li><a href="index.html" class="nav-link">Bosh sahifa</a></li>
+        <li><a href="uylar.html" class="nav-link">Uylar katalogi</a></li>
+        <li><a href="uy-haqida.html?id=1" class="nav-link active">Uy haqida</a></li>
+        <li><a href="xarid.html" class="nav-link">Xarid va Aloqa</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="theme-toggle" type="button" aria-label="Tungi rejimga o'tish (Qora fon)" title="Tungi rejimga o'tish (Qora fon)">🌙</button>
+        <button data-open-cart class="cart-trigger" aria-label="Savatni ochish">
+          <span>🛒 Savat</span>
+          <span class="badge-count" data-cart-count>0</span>
+        </button>
+        <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Menyu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Breadcrumb Bar -->
+  <section class="page-hero" style="padding: 26px 0;">
+    <div class="container">
+      <div class="breadcrumb" style="margin: 0;">
+        <a href="index.html">Bosh sahifa</a>
+        <span>/</span>
+        <a href="uylar.html">Uylar katalogi</a>
+        <span>/</span>
+        <span id="breadcrumb-title">Uy tafsilotlari</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- House Details Container -->
+  <main class="container">
+    <div id="house-detail-root" class="detail-layout"></div>
+  </main>
+
+  <!-- Similar Houses -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">O'xshash takliflar</span>
+          <h2 class="section-title">Sizga yoqishi mumkin bo'lgan boshqa uylar</h2>
+        </div>
+        <a href="uylar.html" class="btn btn-outline">Barchasini ko'rish →</a>
+      </div>
+      <div id="similar-houses-grid" class="houses-grid"></div>
+    </div>
+  </section>
+
+  <!-- Visit Modal -->
+  <div id="visit-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="visit-modal-title">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 id="visit-modal-title" style="font-size: 1.4rem;">Ko'rikka yozilish</h3>
+        <button id="close-visit-modal" class="btn btn-ghost btn-icon">✕</button>
+      </div>
+      <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 18px;">
+        Qulay vaqtni qoldiring — mutaxassisimiz sizni uy bilan joyida tanishtiradi.
+      </p>
+      <form id="visit-form" style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="field-group">
+          <label class="field-label" for="visit-name">Ismingiz</label>
+          <input id="visit-name" type="text" class="input-control" required placeholder="Ism-familiyangiz">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="visit-phone">Telefon raqam</label>
+          <input id="visit-phone" type="tel" class="input-control" required placeholder="+998 90 123 45 67">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="visit-date">Ko'rik sanasi</label>
+          <input id="visit-date" type="date" class="input-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top: 6px;">Tasdiqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-name" style="color: #FFFFFF; font-size: 1.5rem; margin-bottom: 10px;">Ota Uy Do'koni</div>
+          <p style="font-size: 0.92rem; line-height: 1.7; max-width: 300px;">
+            O'zbekistondagi ishonchli tayyor uylar do'koni. Har bir xonadon — mehr, sifat va avlodlar davomiyligi ramzi.
+          </p>
+        </div>
+        <div>
+          <div class="footer-title">Sahifalar</div>
+          <ul class="footer-links">
+            <li><a href="index.html">Bosh sahifa</a></li>
+            <li><a href="uylar.html">Uylar katalogi</a></li>
+            <li><a href="uy-haqida.html?id=1">Uy haqida batafsil</a></li>
+            <li><a href="xarid.html">Savat va Xarid qilish</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-title">Kategoriyalar</div>
+          <ul class="footer-links">
+            <li><a href="uylar.html?category=Hovli+uy">Hovli uylar</a></li>
+            <li><a href="uylar.html?category=Kottej">Kottejlar</a></li>
+            <li><a href="uylar.html?category=Villa">Villalar</a></li>
+            <li><a href="uylar.html?category=Kvartira">Kvartiralar</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-title">Bog'lanish</div>
+          <ul class="footer-links">
+            <li>📍 Toshkent sh., Amir Temur shoh ko'chasi, 108</li>
+            <li>📞 +998 (71) 200-45-45</li>
+            <li>✉️ info@otauy.uz</li>
+            <li>🕒 Har kuni: 09:00 – 20:00</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Ota Uy Do'koni. Barcha huquqlar himoyalangan.</span>
+        <span>Halol xizmat • Tayyor kadastr • 15 yil kafolat</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

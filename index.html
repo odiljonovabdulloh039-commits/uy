@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ota Uy — Oilaviy Uylar Do'koni</title>
+  <meta name="description" content="O'zbekiston bo'ylab tayyor hovli uylar, kottejlar, villalar va zamonaviy kvartiralarni qulay shartlarda sotib oling.">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>if(localStorage.getItem('otaUyTheme_v1')==='dark')document.documentElement.setAttribute('data-theme','dark');</script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+            <path d="M9.5 21V13.5h5V21"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Ota Uy</span>
+          <span class="brand-tagline">Uy Do'koni</span>
+        </div>
+      </a>
+
+      <ul id="nav-links" class="nav-links">
+        <li><a href="index.html" class="nav-link active">Bosh sahifa</a></li>
+        <li><a href="uylar.html" class="nav-link">Uylar katalogi</a></li>
+        <li><a href="uy-haqida.html?id=1" class="nav-link">Uy haqida</a></li>
+        <li><a href="xarid.html" class="nav-link">Xarid va Aloqa</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="theme-toggle" type="button" aria-label="Tungi rejimga o'tish (Qora fon)" title="Tungi rejimga o'tish (Qora fon)">🌙</button>
+        <button data-open-cart class="cart-trigger" aria-label="Savatni ochish">
+          <span>🛒 Savat</span>
+          <span class="badge-count" data-cart-count>0</span>
+        </button>
+        <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Menyu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="section-tag">✦ Ishonchli oilaviy xonadonlar</span>
+        <h1 class="hero-title">
+          Avlodlar uchun barpo etilgan <span>Ota Uy</span> xonadonlari
+        </h1>
+        <p class="hero-desc">
+          Toshkent, Samarqand, Buxoro va Farg'onadagi tayyor hovli uylar, zamonaviy kottejlar hamda shinam villalarni to'g'ridan-to'g'ri, foizsiz bo'lib to'lash orqali xarid qiling.
+        </p>
+        <div class="hero-cta-group">
+          <a href="uylar.html" class="btn btn-primary">Uylarni ko'rish →</a>
+          <a href="xarid.html#biz-haqimizda" class="btn btn-outline">Bepul maslahat olish</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="stat-value">140+</div>
+            <div class="stat-label">Kalit topshirilgan uylar</div>
+          </div>
+          <div>
+            <div class="stat-value">15 yil</div>
+            <div class="stat-label">Qurilish sifat kafolati</div>
+          </div>
+          <div>
+            <div class="stat-value">0%</div>
+            <div class="stat-label">36 oygacha bo'lib to'lash</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-image-card">
+          <img src="images/hero-villa.jpg" alt="Mirzo Ulug'bek Premium Villa">
+          <div class="hero-floating-card">
+            <div>
+              <div class="floating-label">Hafta taklifi • Toshkent</div>
+              <div class="floating-title">Mirzo Ulug'bek Premium Villa</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="floating-price">$285,000</div>
+              <a href="uy-haqida.html?id=1" style="font-size: 0.82rem; font-weight: 600; color: var(--accent-hover);">Batafsil ko'rish →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Search Bar -->
+  <div class="container quick-search-bar">
+    <form id="quick-search-form" class="search-box">
+      <div class="field-group">
+        <label for="qs-query" class="field-label">Qidiruv</label>
+        <input id="qs-query" type="text" class="input-control" placeholder="Tuman, ko'cha yoki uy nomi...">
+      </div>
+      <div class="field-group">
+        <label for="qs-category" class="field-label">Uy turi</label>
+        <select id="qs-category" class="select-control">
+          <option value="all">Barcha turlar</option>
+          <option value="Hovli uy">Hovli uy</option>
+          <option value="Kottej">Kottej</option>
+          <option value="Villa">Villa</option>
+          <option value="Kvartira">Kvartira</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="qs-city" class="field-label">Shahar</label>
+        <select id="qs-city" class="select-control">
+          <option value="all">Barcha shaharlar</option>
+          <option value="Toshkent">Toshkent</option>
+          <option value="Samarqand">Samarqand</option>
+          <option value="Buxoro">Buxoro</option>
+          <option value="Farg'ona">Farg'ona</option>
+          <option value="Andijon">Andijon</option>
+          <option value="Namangan">Namangan</option>
+          <option value="Xorazm">Xorazm</option>
+          <option value="Navoiy">Navoiy</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="qs-price" class="field-label">Maksimal narx</label>
+        <select id="qs-price" class="select-control">
+          <option value="all">Cheklanmagan</option>
+          <option value="150000">$150,000 gacha</option>
+          <option value="220000">$220,000 gacha</option>
+          <option value="300000">$300,000 gacha</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="height: 46px;">Qidirish</button>
+    </form>
+  </div>
+
+  <!-- Categories -->
+  <section class="section" style="padding-top: 10px;">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Yo'nalishlar</span>
+          <h2 class="section-title">Sizga qaysi uy turi mos keladi?</h2>
+        </div>
+        <a href="uylar.html" class="btn btn-outline">Barcha 24 ta uyni ko'rish →</a>
+      </div>
+
+      <div class="categories-grid">
+        <a href="uylar.html?category=Hovli+uy" class="category-card">
+          <div class="category-icon">🏡</div>
+          <h3 class="category-title">Hovli uylar</h3>
+          <p class="category-meta">Keng ayvon, mevali bog' va milliy qadriyatlar uyg'unligi.</p>
+        </a>
+        <a href="uylar.html?category=Kottej" class="category-card">
+          <div class="category-icon">🏘️</div>
+          <h3 class="category-title">Kottejlar</h3>
+          <p class="category-meta">Yosh oilalar uchun ixcham, shinam va hamyonbop loyihalar.</p>
+        </a>
+        <a href="uylar.html?category=Villa" class="category-card">
+          <div class="category-icon">🏛️</div>
+          <h3 class="category-title">Zamonaviy villalar</h3>
+          <p class="category-meta">Tabiiy travertin, Smart Home va premium qulayliklar.</p>
+        </a>
+        <a href="uylar.html?category=Kvartira" class="category-card">
+          <div class="category-icon">🏢</div>
+          <h3 class="category-title">Shinam kvartiralar</h3>
+          <p class="category-meta">Shahar markazidagi panoramali terrasa va tayyor ta'mir.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Houses -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Top takliflar</span>
+          <h2 class="section-title">Eng ko'p tanlangan uylar</h2>
+          <p class="section-subtitle">Hujjatlari tayyor, kadastrga ega va ko'chib kirishga shay holatdagi xonadonlar.</p>
+        </div>
+        <a href="uylar.html" class="btn btn-primary">Katalogga o'tish</a>
+      </div>
+
+      <div id="featured-houses-grid" class="houses-grid"></div>
+    </div>
+  </section>
+
+  <!-- Why Choose Ota Uy -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Ishonch poydevori</span>
+          <h2 class="section-title">Nega aynan «Ota Uy» do'koni?</h2>
+        </div>
+      </div>
+
+      <div class="pillars-grid">
+        <div class="pillar-card">
+          <div class="pillar-num">01</div>
+          <h3 class="pillar-title">100% Tayyor hujjatlar</h3>
+          <p class="pillar-desc">Har bir xonadonning kadastr va mulk huquqi tekshirilgan. Notarius xizmati bizning hisobimizdan.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-num">02</div>
+          <h3 class="pillar-title">Halol bo'lib to'lash</h3>
+          <p class="pillar-desc">Bank foizlarisiz 36 oygacha bo'lib to'lash yoki uzoq muddatli imtiyozli ipoteka tanlovi.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-num">03</div>
+          <h3 class="pillar-title">Mustahkam qurilish</h3>
+          <p class="pillar-desc">9 ballik zilzilaga chidamli monolit va pishgan g'ishtli uylar, 15 yillik rasmiy kafolat bilan.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-num">04</div>
+          <h3 class="pillar-title">Tezkor kalit topshirish</h3>
+          <p class="pillar-desc">To'lov rasmiylashtirilgan kundan boshlab 3 ish kuni ichida uyingiz kalitini qo'lingizga olasiz.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">Mijozlar fikri</span>
+          <h2 class="section-title">Yangi uy egalari nima deydi?</h2>
+        </div>
+      </div>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-quote">
+            «Ota Uy orqali Chilonzordan 5 xonali hovli oldik. Ayvoni va bog'i xuddi ota-onamiz orzu qilganidek. Hujjatlar 2 kunda bitdi, hammasi halol va shaffof.»
+          </p>
+          <div class="testimonial-author">
+            <div class="author-avatar">AK</div>
+            <div>
+              <strong>Azizbek Karimov</strong>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">Toshkent • Hovli uy egasi</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-quote">
+            «Samarqanddan 36 oylik bo'lib to'lashga kottej xarid qildik. Saytdagi kalkulyator orqali oyma-oy to'lovni oldindan hisoblab, keyin bemalol shartnoma tuzdik.»
+          </p>
+          <div class="testimonial-author">
+            <div class="author-avatar">DM</div>
+            <div>
+              <strong>Dilnoza Mahmudova</strong>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">Samarqand • Kottej egasi</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-quote">
+            «Qurilish sifati va issiq pol tizimi juda yoqdi. Qishda uy issiq, yozda salqin. Maslahatchilar har bir bosqichda yordam berib turishdi.»
+          </p>
+          <div class="testimonial-author">
+            <div class="author-avatar">BR</div>
+            <div>
+              <strong>Bobur Rahimov</strong>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">Buxoro • Townhouse egasi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-banner">
+        <div>
+          <h2>Oila a'zolaringiz uchun munosib uy tanlashga tayyormisiz?</h2>
+          <p>Katalogdan yoqqan xonadonni savatga qo'shing yoki ko'rikka yoziling — biz sizga eng yaxshi shartlarni taklif qilamiz.</p>
+        </div>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <a href="uylar.html" class="btn btn-accent">Uylarni tanlash</a>
+          <a href="xarid.html" class="btn btn-outline" style="color: #fff; border-color: rgba(255,255,255,0.35);">Xarid sahifasi</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-name" style="color: #FFFFFF; font-size: 1.5rem; margin-bottom: 10px;">Ota Uy Do'koni</div>
+          <p style="font-size: 0.92rem; line-height: 1.7; max-width: 300px;">
+            O'zbekistondagi ishonchli tayyor uylar do'koni. Har bir xonadon — mehr, sifat va avlodlar davomiyligi ramzi.
+          </p>
+        </div>
+        <div>
+          <div class="footer-title">Sahifalar</div>
+          <ul class="footer-links">
+            <li><a href="index.html">Bosh sahifa</a></li>
+            <li><a href="uylar.html">Uylar katalogi</a></li>
+            <li><a href="uy-haqida.html?id=1">Uy haqida batafsil</a></li>
+            <li><a href="xarid.html">Savat va Xarid qilish</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-title">Kategoriyalar</div>
+          <ul class="footer-links">
+            <li><a href="uylar.html?category=Hovli+uy">Hovli uylar</a></li>
+            <li><a href="uylar.html?category=Kottej">Kottejlar</a></li>
+            <li><a href="uylar.html?category=Villa">Villalar</a></li>
+            <li><a href="uylar.html?category=Kvartira">Kvartiralar</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-title">Bog'lanish</div>
+          <ul class="footer-links">
+            <li>📍 Toshkent sh., Amir Temur shoh ko'chasi, 108</li>
+            <li>📞 +998 (71) 200-45-45</li>
+            <li>✉️ info@otauy.uz</li>
+            <li>🕒 Har kuni: 09:00 – 20:00</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Ota Uy Do'koni. Barcha huquqlar himoyalangan.</span>
+        <span>Halol xizmat • Tayyor kadastr • 15 yil kafolat</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
