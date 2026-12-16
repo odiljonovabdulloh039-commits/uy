@@ -1,34 +1,85 @@
-// Ota Uy Do'koni — Asosiy interaktiv mantiq
+// SK.UY Do'koni — Asosiy interaktiv mantiq
 
 const STORAGE_CART = "otaUyCart_v1";
 const STORAGE_FAVS = "otaUyFavs_v1";
 const STORAGE_ORDERS = "otaUyOrders_v1";
 const STORAGE_THEME = "otaUyTheme_v1";
-const STORAGE_HUMAN = "otaUyHumanGate_v1";
+const STORAGE_HUMAN_SESSION = "otaUyHumanSession_v1";
 
+let humanVerifiedFallback = false;
 let lastLikeActionAt = 0;
 let pendingLikeHouseId = null;
 let gateOpenedAt = 0;
+let likesChannel = null;
 
-function isHumanVerified() {
+try {
+  if ("BroadcastChannel" in window) {
+    likesChannel = new BroadcastChannel("ota_uy_likes_channel");
+  }
+} catch {
+  likesChannel = null;
+}
+
+function readWindowNameStore() {
   try {
-    const raw = localStorage.getItem(STORAGE_HUMAN);
-    if (!raw) return false;
-    const parsed = JSON.parse(raw);
-    return parsed && parsed.verified === true && Number(parsed.expiresAt) > Date.now();
+    if (window.name && window.name.startsWith("OTAUY_STORE:")) {
+      return JSON.parse(window.name.slice("OTAUY_STORE:".length)) || {};
+    }
   } catch {
-    return false;
+    return {};
+  }
+  return {};
+}
+
+function writeWindowNameStore(key, val) {
+  try {
+    const store = readWindowNameStore();
+    store[key] = val;
+    window.name = "OTAUY_STORE:" + JSON.stringify(store);
+  } catch {
+    // ignore
   }
 }
 
+function readPersist(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw !== null) return JSON.parse(raw);
+  } catch {
+    // fallback below
+  }
+  const wn = readWindowNameStore();
+  return wn[key] !== undefined ? wn[key] : fallback;
+}
+
+function writePersist(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore if blocked on file://
+  }
+  writeWindowNameStore(key, value);
+}
+
+function isHumanVerified() {
+  if (humanVerifiedFallback) return true;
+  try {
+    if (sessionStorage.getItem(STORAGE_HUMAN_SESSION) === "1") return true;
+  } catch {
+    // fallback below
+  }
+  const wn = readWindowNameStore();
+  return wn[STORAGE_HUMAN_SESSION] === "1";
+}
+
 function setHumanVerified() {
-  localStorage.setItem(
-    STORAGE_HUMAN,
-    JSON.stringify({
-      verified: true,
-      expiresAt: Date.now() + 1000 * 60 * 60 * 12
-    })
-  );
+  humanVerifiedFallback = true;
+  try {
+    sessionStorage.setItem(STORAGE_HUMAN_SESSION, "1");
+  } catch {
+    // fallback below
+  }
+  writeWindowNameStore(STORAGE_HUMAN_SESSION, "1");
 }
 
 function generateHumanChallenge() {
@@ -85,10 +136,10 @@ function openHumanGate(pendingHouseId = null, reasonMsg = "") {
 
   overlay.innerHTML = `
     <div class="human-gate-card">
-      <div class="human-gate-badge">🛡️ Botlardan himoya</div>
-      <h2 style="font-size: 1.55rem; margin-bottom: 8px;">Odam ekanligingizni tasdiqlang</h2>
+      <div class="human-gate-badge">🛡️ Xavfsizlik tekshiruvi</div>
+      <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Siz odammisiz yoki botmisiz?</h2>
       <p style="font-size: 0.92rem; color: var(--text-muted);">
-        ${reasonMsg || "Saytga kirish va uylarga layk bosish faqat haqiqiy foydalanuvchilar uchun ruxsat etilgan."}
+        ${reasonMsg || "Saytga kirish va uylarga layk bosish uchun odam ekanligingizni tasdiqlang."}
       </p>
 
       <!-- Bot tuzog'i (odamlar ko'rmaydi) -->
@@ -120,7 +171,7 @@ function openHumanGate(pendingHouseId = null, reasonMsg = "") {
 
       // 1. Haqiqiy foydalanuvchi bosishi (e.isTrusted) va honeypot tekshiruvi
       if (!e.isTrusted || trapVal !== "") {
-        errorEl.textContent = "Bot harakati aniqlandi! Ruxsat berilmadi.";
+        errorEl.textContent = "Bot harakati aniqlandi! Saytga kirish taqiqlandi.";
         return;
       }
 
@@ -132,7 +183,7 @@ function openHumanGate(pendingHouseId = null, reasonMsg = "") {
 
       const chosen = btn.getAttribute("data-human-opt");
       if (chosen !== challenge.correct) {
-        errorEl.textContent = "Noto'g'ri tanlov. Yangi savolga javob bering.";
+        errorEl.textContent = "Noto'g'ri javob! Qaytadan urinib ko'ring.";
         setTimeout(() => openHumanGate(pendingLikeHouseId, reasonMsg), 550);
         return;
       }
@@ -140,7 +191,7 @@ function openHumanGate(pendingHouseId = null, reasonMsg = "") {
       setHumanVerified();
       overlay.classList.remove("open");
       document.body.classList.remove("gate-locked");
-      showToast("Tasdiqlandi! Xush kelibsiz.");
+      showToast("Tasdiqlandi! Saytga xush kelibsiz.");
 
       if (pendingLikeHouseId !== null) {
         const idToLike = pendingLikeHouseId;
@@ -174,29 +225,23 @@ function toggleTheme() {
 }
 
 function getCart() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_CART)) || [];
-  } catch {
-    return [];
-  }
+  const data = readPersist(STORAGE_CART, []);
+  return Array.isArray(data) ? data : [];
 }
 
 function saveCart(cart) {
-  localStorage.setItem(STORAGE_CART, JSON.stringify(cart));
+  writePersist(STORAGE_CART, cart);
   updateBadges();
   renderCartDrawer();
 }
 
 function getFavs() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_FAVS)) || [];
-  } catch {
-    return [];
-  }
+  const data = readPersist(STORAGE_FAVS, []);
+  return Array.isArray(data) ? data : [];
 }
 
 function saveFavs(favs) {
-  localStorage.setItem(STORAGE_FAVS, JSON.stringify(favs));
+  writePersist(STORAGE_FAVS, favs);
   updateBadges();
 }
 
@@ -226,6 +271,18 @@ function formatMonthly(priceUsd, months = 36, downPercent = 30) {
 
 function getHouseById(id) {
   return HOUSES.find((h) => h.id === Number(id)) || HOUSES[0];
+}
+
+function getHouseDiscount(house) {
+  return Number(house && house.discountPercent) || 0;
+}
+
+function getHouseFinalPrice(house) {
+  const pct = getHouseDiscount(house);
+  if (pct > 0) {
+    return Math.round(house.priceUsd * (1 - pct / 100));
+  }
+  return house.priceUsd;
 }
 
 // Toast notification
@@ -303,15 +360,30 @@ function performTrustedLike(houseId) {
   const id = Number(houseId);
   let favs = getFavs();
   const house = getHouseById(id);
+
   if (favs.includes(id)) {
     favs = favs.filter((f) => f !== id);
     saveFavs(favs);
     syncHouseLikeUI(id);
+    if (likesChannel) {
+      try {
+        likesChannel.postMessage({ type: "likes-updated" });
+      } catch {
+        // ignore
+      }
+    }
     showToast(`"${house.title}" uyidan layk olib tashlandi.`);
   } else {
     favs.push(id);
     saveFavs(favs);
     syncHouseLikeUI(id);
+    if (likesChannel) {
+      try {
+        likesChannel.postMessage({ type: "likes-updated" });
+      } catch {
+        // ignore
+      }
+    }
     showToast(`"${house.title}" uyiga layk bosildi! (${getHouseLikes(house)})`);
   }
 }
@@ -345,11 +417,15 @@ function toggleFav(houseId, event) {
 function updateBadges() {
   const cartCount = getCart().length;
   const favCount = getFavs().length;
+  const discountCount = HOUSES.filter((h) => getHouseDiscount(h) > 0).length;
   document.querySelectorAll("[data-cart-count]").forEach((el) => {
     el.textContent = cartCount;
   });
   document.querySelectorAll("[data-fav-count]").forEach((el) => {
     el.textContent = favCount;
+  });
+  document.querySelectorAll("[data-discount-count]").forEach((el) => {
+    el.textContent = discountCount;
   });
 }
 
@@ -416,14 +492,19 @@ function renderCartDrawer() {
   body.innerHTML = cart
     .map((item) => {
       const h = getHouseById(item.id);
-      total += h.priceUsd;
+      const finalPrice = getHouseFinalPrice(h);
+      const disc = getHouseDiscount(h);
+      total += finalPrice;
       return `
         <div style="display: grid; grid-template-columns: 86px 1fr auto; gap: 12px; align-items: center; padding: 12px; background: var(--bg-canvas); border-radius: var(--radius-sm); border: 1px solid var(--border);">
           <img src="${h.image}" alt="${h.title}" style="width: 86px; height: 64px; object-fit: cover; border-radius: 6px;">
           <div>
             <a href="uy-haqida.html?id=${h.id}" style="font-weight: 600; font-size: 0.94rem; display: block; margin-bottom: 2px;">${h.title}</a>
             <div style="font-size: 0.78rem; color: var(--text-muted);">${h.city} • ${item.plan}</div>
-            <div style="font-weight: 700; color: var(--primary); font-size: 0.95rem; margin-top: 4px;">${formatUsd(h.priceUsd)}</div>
+            <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px;">
+              <span style="font-weight: 700; color: var(--primary); font-size: 0.95rem;">${formatUsd(finalPrice)}</span>
+              ${disc > 0 ? `<span class="price-old" style="font-size: 0.76rem;">${formatUsd(h.priceUsd)}</span>` : ""}
+            </div>
           </div>
           <button onclick="removeFromCart(${h.id})" class="btn btn-ghost btn-sm" title="O'chirish" style="padding: 6px 10px;">✕</button>
         </div>
@@ -444,6 +525,8 @@ function renderCartDrawer() {
 function renderHouseCard(house) {
   const favs = getFavs();
   const isFav = favs.includes(house.id);
+  const disc = getHouseDiscount(house);
+  const finalPrice = getHouseFinalPrice(house);
   const landSpec = house.landSotix > 0 ? `<span class="spec-item">🌳 ${house.landSotix} sotix</span>` : `<span class="spec-item">🏢 ${house.floors}-qavat</span>`;
 
   return `
@@ -454,7 +537,7 @@ function renderHouseCard(house) {
         </a>
         <div class="house-badges">
           <span class="badge badge-primary">${house.category}</span>
-          ${house.badge ? `<span class="badge badge-accent">${house.badge}</span>` : ""}
+          ${disc > 0 ? `<span class="badge badge-discount">-${disc}% Chegirma</span>` : house.badge ? `<span class="badge badge-accent">${house.badge}</span>` : ""}
         </div>
         <button class="fav-btn ${isFav ? "active" : ""}" data-like-btn="${house.id}" aria-label="Layk bosish" title="Layk bosish / o'chirish">
           <span class="like-heart">${isFav ? "♥" : "♡"}</span>
@@ -473,8 +556,9 @@ function renderHouseCard(house) {
         </div>
         <div class="house-footer">
           <div class="price-block">
-            <span class="house-price">${formatUsd(house.priceUsd)}</span>
-            <span class="house-subprice">Oyiga ${formatMonthly(house.priceUsd)} dan</span>
+            ${disc > 0 ? `<span class="price-old">${formatUsd(house.priceUsd)}</span>` : ""}
+            <span class="house-price">${formatUsd(finalPrice)}</span>
+            <span class="house-subprice">Oyiga ${formatMonthly(finalPrice)} dan</span>
           </div>
           <div class="card-actions">
             <a href="uy-haqida.html?id=${house.id}" class="btn btn-outline btn-sm">Batafsil</a>
@@ -508,6 +592,20 @@ function initGlobalUI() {
     const detailLikeBtn = e.target.closest("[data-detail-like]");
     if (detailLikeBtn) {
       toggleFav(detailLikeBtn.getAttribute("data-detail-like"), e);
+    }
+  });
+
+  // Boshqa tablarda layk o'zgarsa darhol sinxronlash
+  if (likesChannel) {
+    likesChannel.addEventListener("message", () => {
+      HOUSES.forEach((h) => syncHouseLikeUI(h.id));
+      updateBadges();
+    });
+  }
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_FAVS) {
+      HOUSES.forEach((h) => syncHouseLikeUI(h.id));
+      updateBadges();
     }
   });
 
@@ -566,6 +664,7 @@ function initCatalogPage() {
     rooms: "all",
     maxPrice: Number(urlParams.get("maxPrice")) || 500000,
     onlyFavs: false,
+    onlyDiscount: false,
     sort: "recommended"
   };
 
@@ -575,6 +674,7 @@ function initCatalogPage() {
   const priceLabel = document.getElementById("cat-price-val");
   const sortSelect = document.getElementById("cat-sort");
   const favToggle = document.getElementById("cat-fav-only");
+  const discountToggle = document.getElementById("cat-discount-only");
   const countEl = document.getElementById("catalog-count");
   const resetBtn = document.getElementById("cat-reset");
 
@@ -597,8 +697,9 @@ function initCatalogPage() {
       if (state.category !== "all" && h.category !== state.category) return false;
       if (state.city !== "all" && h.city !== state.city) return false;
       if (state.rooms !== "all" && h.rooms < Number(state.rooms)) return false;
-      if (h.priceUsd > state.maxPrice) return false;
+      if (getHouseFinalPrice(h) > state.maxPrice) return false;
       if (state.onlyFavs && !favs.includes(h.id)) return false;
+      if (state.onlyDiscount && getHouseDiscount(h) <= 0) return false;
       if (state.query) {
         const hay = `${h.title} ${h.city} ${h.district} ${h.category}`.toLowerCase();
         if (!hay.includes(state.query.toLowerCase())) return false;
@@ -606,8 +707,8 @@ function initCatalogPage() {
       return true;
     });
 
-    if (state.sort === "price-asc") list.sort((a, b) => a.priceUsd - b.priceUsd);
-    else if (state.sort === "price-desc") list.sort((a, b) => b.priceUsd - a.priceUsd);
+    if (state.sort === "price-asc") list.sort((a, b) => getHouseFinalPrice(a) - getHouseFinalPrice(b));
+    else if (state.sort === "price-desc") list.sort((a, b) => getHouseFinalPrice(b) - getHouseFinalPrice(a));
     else if (state.sort === "area-desc") list.sort((a, b) => b.areaSqm - a.areaSqm);
 
     countEl.textContent = `${list.length} ta uy topildi`;
@@ -634,6 +735,7 @@ function initCatalogPage() {
     state.rooms = "all";
     state.maxPrice = 500000;
     state.onlyFavs = false;
+    state.onlyDiscount = false;
     state.sort = "recommended";
     if (searchInput) searchInput.value = "";
     if (citySelect) citySelect.value = "all";
@@ -643,6 +745,7 @@ function initCatalogPage() {
     }
     if (sortSelect) sortSelect.value = "recommended";
     if (favToggle) favToggle.checked = false;
+    if (discountToggle) discountToggle.checked = false;
     syncActiveChips("data-cat-chip", "all");
     syncActiveChips("data-room-chip", "all");
     applyFilters();
@@ -700,6 +803,13 @@ function initCatalogPage() {
     });
   }
 
+  if (discountToggle) {
+    discountToggle.addEventListener("change", (e) => {
+      state.onlyDiscount = e.target.checked;
+      applyFilters();
+    });
+  }
+
   if (resetBtn) {
     resetBtn.addEventListener("click", resetFilters);
   }
@@ -716,12 +826,15 @@ function initDetailPage() {
 
   const params = new URLSearchParams(window.location.search);
   const house = getHouseById(params.get("id") || 1);
-  document.title = `${house.title} — Ota Uy Do'koni`;
+  document.title = `${house.title} — SK.UY Do'koni`;
 
   const breadcrumbName = document.getElementById("breadcrumb-title");
   if (breadcrumbName) breadcrumbName.textContent = house.title;
 
   const isFav = getFavs().includes(house.id);
+  const disc = getHouseDiscount(house);
+  const finalPrice = getHouseFinalPrice(house);
+  const savedAmount = house.priceUsd - finalPrice;
 
   container.innerHTML = `
     <div>
@@ -794,19 +907,24 @@ function initDetailPage() {
 
     <div class="detail-sticky">
       <div class="detail-card">
-        <div style="font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;">Uy narxi</div>
-        <div style="font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--primary); margin: 4px 0;">
-          ${formatUsd(house.priceUsd)}
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <div style="font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;">Uy narxi</div>
+          ${disc > 0 ? `<span class="discount-pill">-${disc}% Chegirma</span>` : ""}
         </div>
+        ${disc > 0 ? `<div class="price-old" style="font-size: 1rem; margin-top: 6px;">${formatUsd(house.priceUsd)}</div>` : ""}
+        <div style="font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--primary); margin: 4px 0;">
+          ${formatUsd(finalPrice)}
+        </div>
+        ${disc > 0 ? `<p style="font-size: 0.86rem; color: #C93B3B; font-weight: 600; margin-bottom: 6px;">Chegirma bilan ${formatUsd(savedAmount)} tejaysiz!</p>` : ""}
         <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 18px;">
-          To'liq to'lovda 3% chegirma (${formatUsd(Math.round(house.priceUsd * 0.97))})
+          To'liq to'lovda qo'shimcha 3% chegirma (${formatUsd(Math.round(finalPrice * 0.97))})
         </p>
 
         <div class="calc-box">
           <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 12px;">Bo'lib to'lash kalkulyatori (0% foizsiz)</div>
           <div style="display: flex; justify-content: space-between; font-size: 0.84rem; color: var(--text-muted);">
             <span>Boshlang'ich to'lov:</span>
-            <strong id="calc-down-pct" style="color: var(--text-main);">30% (${formatUsd(Math.round(house.priceUsd * 0.3))})</strong>
+            <strong id="calc-down-pct" style="color: var(--text-main);">30% (${formatUsd(Math.round(finalPrice * 0.3))})</strong>
           </div>
           <input type="range" id="calc-down-range" class="range-input" min="20" max="70" step="5" value="30">
 
@@ -818,7 +936,7 @@ function initDetailPage() {
 
           <div class="calc-result">
             <span style="font-size: 0.85rem; color: var(--text-muted);">Oylik to'lov:</span>
-            <strong id="calc-monthly-val" style="font-size: 1.25rem; color: var(--primary);">${formatMonthly(house.priceUsd, 36, 30)} / oy</strong>
+            <strong id="calc-monthly-val" style="font-size: 1.25rem; color: var(--primary);">${formatMonthly(finalPrice, 36, 30)} / oy</strong>
           </div>
         </div>
 
@@ -860,10 +978,10 @@ function initDetailPage() {
   function updateCalc() {
     const pct = Number(downRange.value);
     const months = Number(monthsRange.value);
-    const downAmount = Math.round((house.priceUsd * pct) / 100);
+    const downAmount = Math.round((finalPrice * pct) / 100);
     downPctLbl.textContent = `${pct}% (${formatUsd(downAmount)})`;
     monthsLbl.textContent = `${months} oy`;
-    monthlyVal.textContent = `${formatMonthly(house.priceUsd, months, pct)} / oy`;
+    monthlyVal.textContent = `${formatMonthly(finalPrice, months, pct)} / oy`;
   }
 
   downRange.addEventListener("input", updateCalc);
@@ -941,20 +1059,25 @@ function initCheckoutPage() {
     submitBtn.style.opacity = "1";
 
     let subtotal = 0;
+    let totalSaved = 0;
     cartContainer.innerHTML = cart
       .map((item) => {
         const h = getHouseById(item.id);
-        subtotal += h.priceUsd;
+        const finalPrice = getHouseFinalPrice(h);
+        const disc = getHouseDiscount(h);
+        subtotal += finalPrice;
+        totalSaved += h.priceUsd - finalPrice;
         return `
           <div class="cart-item-row">
             <img class="cart-item-img" src="${h.image}" alt="${h.title}">
             <div>
               <a href="uy-haqida.html?id=${h.id}" style="font-weight: 700; font-size: 1.05rem;">${h.title}</a>
               <div style="font-size: 0.85rem; color: var(--text-muted); margin: 3px 0;">📍 ${h.city}, ${h.district}</div>
-              <div style="font-size: 0.82rem; color: var(--accent-hover); font-weight: 600;">${h.areaSqm} m² • ${h.rooms} xona</div>
+              <div style="font-size: 0.82rem; color: var(--accent-hover); font-weight: 600;">${h.areaSqm} m² • ${h.rooms} xona ${disc > 0 ? `• -${disc}% chegirma` : ""}</div>
             </div>
             <div style="text-align: right;">
-              <div style="font-weight: 700; font-size: 1.15rem; color: var(--primary); margin-bottom: 8px;">${formatUsd(h.priceUsd)}</div>
+              ${disc > 0 ? `<div class="price-old">${formatUsd(h.priceUsd)}</div>` : ""}
+              <div style="font-weight: 700; font-size: 1.15rem; color: var(--primary); margin-bottom: 8px;">${formatUsd(finalPrice)}</div>
               <button type="button" onclick="removeFromCart(${h.id})" class="btn btn-ghost btn-sm">O'chirish</button>
             </div>
           </div>
@@ -978,6 +1101,7 @@ function initCheckoutPage() {
           <span style="color: var(--text-muted);">Tanlangan uylar (${cart.length} ta):</span>
           <strong>${formatUsd(subtotal)}</strong>
         </div>
+        ${totalSaved > 0 ? `<div style="display: flex; justify-content: space-between;"><span style="color: var(--text-muted);">Uy aksiyasi chegirmasi:</span><strong style="color: #C93B3B;">-${formatUsd(totalSaved)}</strong></div>` : ""}
         <div style="display: flex; justify-content: space-between;">
           <span style="color: var(--text-muted);">To'liq to'lov chegirmasi (3%):</span>
           <strong style="color: ${discount > 0 ? "var(--primary)" : "var(--text-muted)"};">${discount > 0 ? "-" + formatUsd(discount) : "$0"}</strong>
@@ -1023,7 +1147,7 @@ function initCheckoutPage() {
     const note = document.getElementById("buyer-note").value.trim();
 
     const housesBought = cart.map((item) => getHouseById(item.id));
-    const subtotal = housesBought.reduce((sum, h) => sum + h.priceUsd, 0);
+    const subtotal = housesBought.reduce((sum, h) => sum + getHouseFinalPrice(h), 0);
     const discount = selectedMethod === "full" ? Math.round(subtotal * 0.03) : 0;
     const total = subtotal - discount;
 
@@ -1033,7 +1157,7 @@ function initCheckoutPage() {
       mortgage: "Bank ipotekasi (15 yil)"
     };
 
-    const orderId = "OTA-" + Math.floor(100000 + Math.random() * 900000);
+    const orderId = "SK-" + Math.floor(100000 + Math.random() * 900000);
     const order = {
       orderId,
       fullName,

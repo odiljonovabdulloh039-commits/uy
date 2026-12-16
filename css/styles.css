@@ -702,6 +702,35 @@ h1, h2, h3, .font-display {
   color: var(--accent-hover);
 }
 
+.badge-discount {
+  background: #C93B3B;
+  color: #FFFFFF;
+}
+
+.price-old {
+  font-size: 0.84rem;
+  color: var(--text-light);
+  text-decoration: line-through;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.discount-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(201, 59, 59, 0.12);
+  color: #C93B3B;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .discount-pill {
+  background: rgba(255, 107, 107, 0.16);
+  color: #FF8585;
+}
+
 .fav-btn {
   position: absolute;
   top: 12px;
@@ -821,7 +850,7 @@ h1, h2, h3, .font-display {
   gap: 8px;
 }
 
-/* Pillars / Why Ota Uy */
+/* Pillars / Why SK.UY */
 .pillars-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
