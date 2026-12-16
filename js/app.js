@@ -82,43 +82,6 @@ function setHumanVerified() {
   writeWindowNameStore(STORAGE_HUMAN_SESSION, "1");
 }
 
-function generateHumanChallenge() {
-  const useMath = Math.random() > 0.45;
-  if (useMath) {
-    const a = Math.floor(Math.random() * 7) + 2;
-    const b = Math.floor(Math.random() * 6) + 1;
-    const answer = a + b;
-    const wrongs = new Set();
-    while (wrongs.size < 3) {
-      const candidate = answer + (Math.floor(Math.random() * 7) - 3);
-      if (candidate > 0 && candidate !== answer) wrongs.add(candidate);
-    }
-    const options = [answer, ...wrongs].sort(() => Math.random() - 0.5);
-    return {
-      prompt: `Misolni yeching: <strong>${a} + ${b} = ?</strong>`,
-      correct: String(answer),
-      options: options.map(String)
-    };
-  }
-
-  const icons = [
-    { icon: "🏡", label: "UY" },
-    { icon: "🚗", label: "MASHINA" },
-    { icon: "🌳", label: "DARAXT" },
-    { icon: "📱", label: "TELEFON" },
-    { icon: "🔑", label: "KALIT" }
-  ];
-  const target = icons[Math.floor(Math.random() * 2) === 0 ? 0 : 4];
-  const pool = [target, ...icons.filter((i) => i.icon !== target.icon).slice(0, 3)].sort(
-    () => Math.random() - 0.5
-  );
-  return {
-    prompt: `Faqat odamlar uchun: <strong>${target.label}</strong> belgisini tanlang`,
-    correct: target.icon,
-    options: pool.map((p) => p.icon)
-  };
-}
-
 function openHumanGate(pendingHouseId = null, reasonMsg = "") {
   pendingLikeHouseId = pendingHouseId;
   let overlay = document.getElementById("human-gate-overlay");
@@ -131,31 +94,30 @@ function openHumanGate(pendingHouseId = null, reasonMsg = "") {
     document.body.appendChild(overlay);
   }
 
-  const challenge = generateHumanChallenge();
   gateOpenedAt = Date.now();
 
   overlay.innerHTML = `
     <div class="human-gate-card">
       <div class="human-gate-badge">🛡️ Xavfsizlik tekshiruvi</div>
-      <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Siz odammisiz yoki botmisiz?</h2>
+      <h2 style="font-size: 1.5rem; margin-bottom: 8px;">Siz odammisiz?</h2>
       <p style="font-size: 0.92rem; color: var(--text-muted);">
-        ${reasonMsg || "Saytga kirish va uylarga layk bosish uchun odam ekanligingizni tasdiqlang."}
+        ${reasonMsg || "Saytga kirish uchun quyidagi pitichkani bosing."}
       </p>
 
       <!-- Bot tuzog'i (odamlar ko'rmaydi) -->
       <input id="hp-bot-trap" class="hp-field" type="text" tabindex="-1" autocomplete="off" value="">
 
       <div class="human-challenge-box">
-        <div style="font-size: 0.98rem; color: var(--text-main);">${challenge.prompt}</div>
-        <div class="human-options">
-          ${challenge.options
-            .map(
-              (opt) => `
-            <button type="button" class="human-option-btn" data-human-opt="${opt}">${opt}</button>
-          `
-            )
-            .join("")}
-        </div>
+        <button type="button" id="robot-check-btn" class="robot-check-btn" aria-label="Men bot emasman">
+          <div class="robot-check-left">
+            <span id="robot-checkbox-box" class="robot-checkbox"></span>
+            <span style="font-weight: 600; font-size: 1rem;">Men bot emasman</span>
+          </div>
+          <div class="robot-check-brand">
+            <span style="font-size: 1.2rem;">🛡️</span>
+            <span>SK.UY Himoya</span>
+          </div>
+        </button>
       </div>
       <div id="human-gate-error" class="human-error"></div>
     </div>
@@ -164,41 +126,49 @@ function openHumanGate(pendingHouseId = null, reasonMsg = "") {
   document.body.classList.add("gate-locked");
   overlay.classList.add("open");
 
-  overlay.querySelectorAll("[data-human-opt]").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      const errorEl = document.getElementById("human-gate-error");
-      const trapVal = document.getElementById("hp-bot-trap").value;
+  const checkBtn = document.getElementById("robot-check-btn");
+  const boxEl = document.getElementById("robot-checkbox-box");
+  let clickedOnce = false;
 
-      // 1. Haqiqiy foydalanuvchi bosishi (e.isTrusted) va honeypot tekshiruvi
-      if (!e.isTrusted || trapVal !== "") {
-        errorEl.textContent = "Bot harakati aniqlandi! Saytga kirish taqiqlandi.";
-        return;
-      }
+  checkBtn.addEventListener("click", (e) => {
+    if (clickedOnce) return;
+    const errorEl = document.getElementById("human-gate-error");
+    const trapVal = document.getElementById("hp-bot-trap").value;
 
-      // 2. Juda tez avtomatik kliklarni rad etish (300ms dan kam)
-      if (Date.now() - gateOpenedAt < 300) {
-        errorEl.textContent = "Iltimos, shoshilmasdan qayta urinib ko'ring.";
-        return;
-      }
+    // 1. Haqiqiy foydalanuvchi bosishi (e.isTrusted) va honeypot tekshiruvi
+    if (!e.isTrusted || trapVal !== "") {
+      errorEl.textContent = "Bot harakati aniqlandi! Saytga kirish taqiqlandi.";
+      return;
+    }
 
-      const chosen = btn.getAttribute("data-human-opt");
-      if (chosen !== challenge.correct) {
-        errorEl.textContent = "Noto'g'ri javob! Qaytadan urinib ko'ring.";
-        setTimeout(() => openHumanGate(pendingLikeHouseId, reasonMsg), 550);
-        return;
-      }
+    // 2. Juda tez avtomatik kliklarni rad etish (250ms dan kam)
+    if (Date.now() - gateOpenedAt < 250) {
+      errorEl.textContent = "Iltimos, shoshilmasdan qayta bosing.";
+      return;
+    }
 
-      setHumanVerified();
-      overlay.classList.remove("open");
-      document.body.classList.remove("gate-locked");
-      showToast("Tasdiqlandi! Saytga xush kelibsiz.");
+    clickedOnce = true;
+    errorEl.textContent = "";
+    checkBtn.classList.add("verifying");
 
-      if (pendingLikeHouseId !== null) {
-        const idToLike = pendingLikeHouseId;
-        pendingLikeHouseId = null;
-        performTrustedLike(idToLike);
-      }
-    });
+    setTimeout(() => {
+      checkBtn.classList.remove("verifying");
+      checkBtn.classList.add("verified");
+      boxEl.textContent = "✓";
+
+      setTimeout(() => {
+        setHumanVerified();
+        overlay.classList.remove("open");
+        document.body.classList.remove("gate-locked");
+        showToast("Tasdiqlandi! Saytga xush kelibsiz.");
+
+        if (pendingLikeHouseId !== null) {
+          const idToLike = pendingLikeHouseId;
+          pendingLikeHouseId = null;
+          performTrustedLike(idToLike);
+        }
+      }, 280);
+    }, 360);
   });
 }
 

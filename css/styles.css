@@ -1499,29 +1499,73 @@ body.gate-locked {
   margin: 20px 0 14px;
 }
 
-.human-options {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.human-option-btn {
-  padding: 14px 8px;
-  border-radius: var(--radius-sm);
+.robot-check-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
   background: var(--bg-card);
   color: var(--text-main);
-  font-size: 1.2rem;
-  font-weight: 700;
   cursor: pointer;
   transition: var(--transition);
+  text-align: left;
 }
 
-.human-option-btn:hover {
+.robot-check-btn:hover {
   border-color: var(--primary);
-  background: var(--primary-soft);
-  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.robot-check-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.robot-checkbox {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 2px solid var(--border-strong);
+  background: var(--bg-canvas);
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+
+.robot-check-btn.verifying .robot-checkbox {
+  border-color: var(--primary);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spinCheck 0.55s linear infinite;
+}
+
+.robot-check-btn.verified .robot-checkbox {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+@keyframes spinCheck {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.robot-check-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.2;
 }
 
 .human-error {
